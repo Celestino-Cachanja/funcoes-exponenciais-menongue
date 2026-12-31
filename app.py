@@ -11,17 +11,17 @@ st.set_page_config(
     layout="wide"
 )
 
-# Título Principal
+# Título Principal e Autoria
 st.title("📈 Protótipo Didático: Estudo das Funções Exponenciais")
-st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | II Ciclo do Ensino Secundário - Menongue, Angola")
+st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | Menongue, Angola")
 
 # Navegação por Abas
 aba1, aba2, aba3, aba4, aba5 = st.tabs([
     "📊 1. Laboratório Gráfico", 
-    "❓ 2. Descoberta Socrática", 
+    "❓ 2. Tutor Socrático (Pistas)", 
     "🔍 3. Detetor de Erros", 
     "🌍 4. Vida Prática (Menongue)", 
-    "✏️ 5. Resolvedor Universal de Exercícios"
+    "✏️ 5. Resolvedor Completo (Tabela & Gráfico)"
 ])
 
 # ---------------------------------------------------------
@@ -31,7 +31,6 @@ with aba1:
     st.header("Laboratório Dinâmico: $f(x) = a \\cdot b^{x - c} + d$")
     st.write("Altere os parâmetros da função e observe o comportamento em tempo real.")
     
-    # CORREÇÃO AQUI: adicionado o número 2 dentro de st.columns(2)
     col_ctrl, col_graph = st.columns(2)
     
     with col_ctrl:
@@ -45,12 +44,11 @@ with aba1:
         st.info(f"**Função Atual:** $f(x) = {a} \\cdot ({b})^{{x {sinal_c}}} {sinal_d}$")
         
         st.markdown("---")
-        st.subheader("🧮 Testar um Expoente Específico (x)")
-        x_livre = st.number_input("Digite o valor de x (expoente):", value=3.0, step=0.5, key="x_livre_lab")
+        st.subheader("🧮 Testar Variável Independente (x)")
+        x_livre = st.number_input("Digite o valor de x:", value=3.0, step=0.5, key="x_livre_lab")
         
         y_resultado = a * (b ** (x_livre - c)) + d
-        st.success(f"**Resultado para $x = {x_livre}$:**")
-        st.latex(f"f({x_livre}) = {a} \\cdot ({b})^{{{x_livre} - {c}}} + {d} = {y_resultado:.4f}")
+        st.success(f"**Variável Dependente resultante $y = f({x_livre})$:** **{y_resultado:.4f}**")
 
     with col_graph:
         x_range = np.linspace(-4, 4, 300)
@@ -66,39 +64,36 @@ with aba1:
         
         fig.update_layout(
             title=f"Gráfico com destaque em x = {x_livre}",
-            xaxis_title="Eixo X",
-            yaxis_title="Eixo Y",
+            xaxis_title="Variável Independente (X)",
+            yaxis_title="Variável Dependente (Y)",
             template="plotly_white",
             height=450
         )
         st.plotly_chart(fig, use_container_width=True)
 
 # ---------------------------------------------------------
-# ABA 2: DESCOBERTA SOCRÁTICA
+# ABA 2: TUTOR SOCRÁTICO COM DIÁLOGO E PISTAS
 # ---------------------------------------------------------
 with aba2:
-    st.header("Descoberta Guiada (Método Socrático)")
-    st.write("Responda às questões reflexivas para construir intuitivamente o conceito de variação exponencial.")
+    st.header("❓ Tutor Socrático Interativo")
+    st.write("Coloque o seu exercício ou a sua dúvida. O Tutor Socrático não dá a resposta direta; ele guia o seu raciocínio através de pistas estratégicas!")
     
-    st.subheader("Cenário: A Biologia em Menongue")
-    st.write("Imagine uma cultura de bactérias em laboratório que **dobra de população a cada hora**. No momento inicial ($t = 0$), há exatamente **100 bactérias**.")
+    duvida_aluno = st.text_input("Escreva aqui o teu exercício ou dúvida (ex: Como resolvo 2^(x-1) = 8?):", 
+                                 value="Como calcular o valor de y quando x = 3 na função f(x) = 2^(x-1)?")
     
-    q1 = st.radio("Quanto haverá após 1 hora ($t=1$) e após 2 horas ($t=2$)?", 
-                  ["a) 100 e 200 bactérias", "b) 200 e 300 bactérias", "c) 200 e 400 bactérias", "d) 200 e 800 bactérias"])
-    
-    if st.button("Verificar Raciocínio (Q1)"):
-        if "c)" in q1:
-            st.success("✨ **Exato!** Em $t=1$, temos $100 \\times 2 = 200$. Em $t=2$, a quantidade anterior dobra: $200 \\times 2 = 400$ (ou $100 \\times 2^2$).")
-        else:
-            st.info("💡 **Pense socrático:** Cuidado com o crescimento linear! Dobrar significa multiplicar o valor anterior por 2.")
-
-    st.markdown("---")
-    st.subheader("Reflexão sobre a Base")
-    q2 = st.selectbox("O que acontece com o gráfico se a base $b$ for menor que 1 (exemplo: $b = 0,5$)?",
-                      ["Selecione uma resposta...", "O gráfico sobe mais rápido", "A quantidade diminui progressivamente (decaimento)", "O gráfico vira uma reta horizontal"])
-    
-    if q2 == "A quantidade diminui progressivamente (decaimento)":
-        st.success("🎉 **Excelente constatação!** Quando $0 < b < 1$, a multiplicação sucessiva reduz o valor inicial (decaimento exponencial).")
+    if st.button("Pedir Pistas Socráticas 💡"):
+        st.markdown("### 🔍 Guia Socrático de Resolução:")
+        
+        col_p1, col_p2, col_p3 = st.columns(3)
+        
+        with col_p1:
+            st.info("💡 **Pista 1: Identificação**\n\nIdentifica primeiro quem é a **base** ($b$), quem é a **variável independente** ($x$) e se existe algum **deslocamento** no expoente. O que acontece com a base quando o expoente aumenta?")
+            
+        with col_p2:
+            st.warning("🧩 **Pista 2: Substituição / Propriedade**\n\nSe pretendes encontrar a variável dependente ($y$), substitui o valor dado no lugar de $x$. Lembra-te: efetua primeiro a operação no expoente antes de calcular a potência!")
+            
+        with col_p3:
+            st.success("🎯 **Pista 3: Verificação**\n\nApós encontrar o resultado, questiona-te: 'O valor obtido é condizente com a monotonia da função (crescente ou decrescente)?' Se a base $b > 1$, o resultado deve crescer conforme $x$ aumenta!")
 
 # ---------------------------------------------------------
 # ABA 3: DETETOR DE ERROS
@@ -146,157 +141,81 @@ with aba4:
         st.caption(f"**Tradução Prática:** Partindo de {p0} habitantes, com um crescimento constante de {taxa}% ao ano, o bairro terá aproximadamente {int(p_final)} pessoas após {anos} anos.")
 
 # ---------------------------------------------------------
-# ABA 5: RESOLVEDOR UNIVERSAL DE EXERCÍCIOS
+# ABA 5: RESOLVEDOR UNIVERSAL COM TABELA X/Y E GRÁFICO
 # ---------------------------------------------------------
 with aba5:
-    st.header("✏️ Resolvedor Universal de Exercícios de Função Exponencial")
-    st.write("Escolha o tipo de problema que deseja resolver:")
+    st.header("✏️ Resolvedor Completo com Tabela de Variáveis e Gráfico")
+    st.write("Insira os parâmetros da função para obter a resolução algébrica, a tabela de valores $x \\rightarrow y$ e a representação gráfica vinculada:")
     
-    tipo_exercicio = st.radio("Selecione o Tipo de Exercício:", [
-        "1. Estudo Completo da Função & Calcular y para um x dado",
-        "2. Resolver Equação Exponencial (Dado y, encontrar x usando Logaritmos)",
-        "3. Determinar a Expressão Analítica f(x) = a * b^x dados 2 Pontos"
-    ])
+    col_input, col_view = st.columns([1, 1])
     
+    with col_input:
+        st.subheader("1. Parâmetros da Função $f(x) = a \\cdot b^{x-c} + d$")
+        a_ex = st.number_input("Coeficiente a (escala):", value=1.0, key="res_a")
+        b_ex = st.number_input("Base b (>0 e ≠1):", value=2.0, min_value=0.01, key="res_b")
+        c_ex = st.number_input("Deslocamento c (em x-c):", value=1.0, key="res_c")
+        d_ex = st.number_input("Deslocamento d (vertical):", value=0.0, key="res_d")
+        
+        st.markdown("---")
+        x_aluno = st.number_input("Digite o valor da Variável Independente (x):", value=3.0, step=0.5, key="x_res_tab")
+
+    with col_view:
+        # Cálculo do Ponto
+        y_passo = a_ex * (b_ex ** (x_aluno - c_ex)) + d_ex
+        
+        sinal_c_ex = f"- {c_ex}" if c_ex >= 0 else f"+ {abs(c_ex)}"
+        sinal_d_ex = f"+ {d_ex}" if d_ex > 0 else (f"- {abs(d_ex)}" if d_ex < 0 else "")
+        
+        st.subheader("2. Resolução Algébrica Passo a Passo:")
+        st.write(f"• **Função:** $f(x) = {a_ex} \\cdot ({b_ex})^{{x {sinal_c_ex}}} {sinal_d_ex}$")
+        st.latex(f"f({x_aluno}) = {a_ex} \\cdot ({b_ex})^{{{x_aluno} - {c_ex}}} + {d_ex} = {y_passo:.4f}")
+        st.write(f"• **Par Ordenado resultante:** $(x, y) = ({x_aluno}, {y_passo:.2f})$")
+        st.write(f"• **Assíntota Horizontal:** Reta $y = {d_ex}$")
+
     st.markdown("---")
     
-    # ---------------------------------------------------------
-    # OPÇÃO 1: ESTUDO COMPLETO E CÁLCULO DE Y
-    # ---------------------------------------------------------
-    if "1." in tipo_exercicio:
-        st.subheader("1. Estudo Completo de $f(x) = a \\cdot b^{x-c} + d$")
+    # SEÇÃO DA TABELA DE VARIÁVEIS E GRÁFICO VINCULADO
+    col_tabela, col_grafico_vinc = st.columns(2)
+    
+    with col_tabela:
+        st.subheader("📊 3. Tabela de Valores: Variável Independente (x) vs Dependente (y)")
+        st.write("Tabela gerada para observar a variação de $y = f(x)$ em função de vários valores de $x$:")
         
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            a_ex = st.number_input("Valor de a:", value=1.0, key="u1_a")
-        with col2:
-            b_ex = st.number_input("Base b (>0 e ≠1):", value=2.0, min_value=0.01, key="u1_b")
-        with col3:
-            c_ex = st.number_input("Deslocamento c (em x-c):", value=1.0, key="u1_c")
-        with col4:
-            d_ex = st.number_input("Deslocamento d (vertical):", value=0.0, key="u1_d")
-            
-        x_calc = st.number_input("Digite o valor de x para calcular f(x):", value=3.0, key="u1_x")
+        # Gerando a tabela de valores x e y
+        x_valores = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0]
+        y_valores = [a_ex * (b_ex ** (xv - c_ex)) + d_ex for xv in x_valores]
         
-        if st.button("Resolver e Analisar Função"):
-            st.markdown("#### 📘 Resolução Explicada Passo a Passo:")
-            
-            # Modelo
-            st.write(f"1. **Expressão da Função:** $f(x) = {a_ex} \\cdot ({b_ex})^{{x - {c_ex}}} + {d_ex}$")
-            
-            # Cálculo de f(x)
-            y_val = a_ex * (b_ex ** (x_calc - c_ex)) + d_ex
-            st.write(f"2. **Cálculo de $f({x_calc})$:**")
-            st.latex(f"f({x_calc}) = {a_ex} \\cdot ({b_ex})^{{{x_calc} - {c_ex}}} + {d_ex} = {a_ex} \\cdot ({b_ex})^{{{x_calc - c_ex}}} + {d_ex} = {y_val:.4f}")
-            
-            # Propriedades da função
-            st.write("3. **Propriedades Gerais da Função:**")
-            st.write("   • **Domínio:** $D_f = \\mathbb{R}$ (Todos os números reais)")
-            
-            if a_ex > 0:
-                st.write(f"   • **Contradomínio:** $D'_f = ]{d_ex}, +\\infty[$")
-            else:
-                st.write(f"   • **Contradomínio:** $D'_f = ]-\\infty, {d_ex}[$")
-                
-            st.write(f"   • **Assíntota Horizontal:** Reta de equação $y = {d_ex}$")
-            
-            monotonia = "Estritamente Crescente" if (b_ex > 1 and a_ex > 0) or (0 < b_ex < 1 and a_ex < 0) else "Estritamente Decrescente"
-            st.write(f"   • **Monotonia:** {monotonia}")
-            
-            # Zeros da Função
-            st.write("4. **Cálculo dos Zeros da Função ($f(x) = 0$):**")
-            termo_zero = -d_ex / a_ex
-            if termo_zero > 0 and b_ex != 1:
-                x_zero = c_ex + math.log(termo_zero, b_ex)
-                st.write(f"   • Existe zero da função em $x = {x_zero:.4f}$. Ponto: **$({x_zero:.4f}, 0)$**")
-            else:
-                st.write("   • **Não existem zeros reais** (o gráfico não cruza o eixo X porque a assíntota não permite).")
+        df_tabela = pd.DataFrame({
+            "Variável Indep. (x)": x_valores,
+            "Variável Dep. y = f(x)": [round(yv, 4) for yv in y_valores]
+        })
+        
+        st.dataframe(df_tabela, use_container_width=True)
 
-    # ---------------------------------------------------------
-    # OPÇÃO 2: RESOLVER EQUAÇÃO EXPONENCIAL (ACHAR X DADO Y)
-    # ---------------------------------------------------------
-    elif "2." in tipo_exercicio:
-        st.subheader("2. Resolver Equação Exponencial: Achar $x$ quando $f(x) = y$")
-        st.write("Modelo: $a \\cdot b^{x-c} + d = y$")
+    with col_grafico_vinc:
+        st.subheader("📈 4. Representação Gráfica Vinculada")
         
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            a_eq = st.number_input("Valor de a:", value=1.0, key="u2_a")
-        with col2:
-            b_eq = st.number_input("Base b:", value=2.0, min_value=0.01, key="u2_b")
-        with col3:
-            c_eq = st.number_input("Deslocamento c:", value=1.0, key="u2_c")
-        with col4:
-            d_eq = st.number_input("Deslocamento d:", value=3.0, key="u2_d")
-            
-        y_alvo = st.number_input("Digite o valor de y (resultado da função):", value=11.0, key="u2_y")
+        x_plot = np.linspace(-4, 5, 300)
+        y_plot = a_ex * (b_ex ** (x_plot - c_ex)) + d_ex
         
-        if st.button("Resolver Equação Passo a Passo"):
-            st.markdown("#### 📘 Passo a Passo da Resolução Algébrica:")
-            
-            st.write(f"**Equação Inicial:** ${a_eq} \\cdot ({b_eq})^{{x - {c_eq}}} + {d_eq} = {y_alvo}$")
-            
-            # Passo 1: Isolar o termo vertical d
-            termo1 = y_alvo - d_eq
-            st.write(f"1. **Isolar a parcela exponencial (subtrair $d$):**")
-            st.latex(f"{a_eq} \\cdot ({b_eq})^{{x - {c_eq}}} = {y_alvo} - {d_eq} \\implies {a_eq} \\cdot ({b_eq})^{{x - {c_eq}}} = {termo1}")
-            
-            # Passo 2: Dividir por a
-            termo2 = termo1 / a_eq
-            st.write(f"2. **Dividir pelo coeficiente $a$:**")
-            st.latex(f"({b_eq})^{{x - {c_eq}}} = \\frac{{{termo1}}}{{{a_eq}}} \\implies ({b_eq})^{{x - {c_eq}}} = {termo2}")
-            
-            # Passo 3: Aplicar Logaritmos
-            if termo2 <= 0:
-                st.error("❌ **Sem Solução Real:** O termo $(y - d)/a$ é menor ou igual a zero. Como a base elevada a qualquer expoente é sempre positiva, a equação não tem solução no conjunto dos números reais.")
-            else:
-                x_solucao = c_eq + math.log(termo2, b_eq)
-                st.write(f"3. **Aplicar a Definição de Logaritmo ($\log_b$):**")
-                st.latex(f"x - {c_eq} = \\log_{{{b_eq}}}({termo2})")
-                st.latex(f"x = {c_eq} + \\log_{{{b_eq}}}({termo2}) \\implies \\mathbf{{x = {x_solucao:.4f}}}")
-                st.success(f"🎉 **Conjunto Solução:** $S = \\{{{x_solucao:.4f}\\}}$")
-
-    # ---------------------------------------------------------
-    # OPÇÃO 3: DETERMINAR A FUNÇÃO DADOS 2 PONTOS
-    # ---------------------------------------------------------
-    elif "3." in tipo_exercicio:
-        st.subheader("3. Determinar a Expressão $f(x) = a \\cdot b^x$ Conhecidos 2 Pontos")
-        st.write("Insira as coordenadas dos dois pontos $(x_1, y_1)$ e $(x_2, y_2)$ pertencentes ao gráfico:")
+        fig_vinc = go.Figure()
+        fig_vinc.add_trace(go.Scatter(x=x_plot, y=y_plot, mode='lines', name='f(x)', line=dict(color='blue', width=3)))
         
-        col_p1, col_p2 = st.columns(2)
-        with col_p1:
-            st.markdown("**Ponto A (x1, y1):**")
-            x1 = st.number_input("x1:", value=0.0, key="x1")
-            y1 = st.number_input("y1:", value=3.0, key="y1")
-        with col_p2:
-            st.markdown("**Ponto B (x2, y2):**")
-            x2 = st.number_input("x2:", value=2.0, key="x2")
-            y2 = st.number_input("y2:", value=12.0, key="y2")
-            
-        if st.button("Determinar Expressão Analítica"):
-            st.markdown("#### 📘 Resolução Passo a Passo:")
-            
-            if x1 == x2:
-                st.error("❌ Os valores de $x_1$ e $x_2$ devem ser diferentes para definir uma função.")
-            elif y1 <= 0 or y2 <= 0:
-                st.error("❌ Numa função exponencial $f(x) = a \\cdot b^x$, os valores de $y$ devem ser estritamente positivos.")
-            else:
-                if x1 == 0:
-                    a_calc = y1
-                    b_calc = (y2 / a_calc) ** (1 / x2)
-                    st.write(f"1. Como $x_1 = 0$, temos $f(0) = a \\cdot b^0 = a \\implies \\mathbf{{a = {a_calc}}}$.")
-                    st.write(f"2. Substituindo o Ponto B $(x_2, y_2) = ({x2}, {y2})$ na equação:")
-                    st.latex(f"{y2} = {a_calc} \\cdot b^{{{x2}}} \\implies b^{{{x2}}} = \\frac{{{y2}}}{{{a_calc}}} = {y2/a_calc}")
-                    st.latex(f"b = ({y2/a_calc})^{{1/{x2}}} \\implies \\mathbf{{b = {b_calc:.4f}}}")
-                else:
-                    b_calc = (y2 / y1) ** (1 / (x2 - x1))
-                    a_calc = y1 / (b_calc ** x1)
-                    st.write(f"1. Montando o sistema de equações com os dois pontos:")
-                    st.latex(f"\\begin{{cases}} {y1} = a \\cdot b^{{{x1}}} \\\\ {y2} = a \\cdot b^{{{x2}}} \\end{{cases}}")
-                    st.write("2. Dividindo a segunda equação pela primeira para eliminar a variável $a$:")
-                    st.latex(f"\\frac{{{y2}}}{{{y1}}} = \\frac{{a \\cdot b^{{{x2}}}}}{{a \\cdot b^{{{x1}}}}} \\implies {y2/y1:.4f} = b^{{{x2} - {x1}}}")
-                    st.latex(f"b = ({y2/y1:.4f})^{{1/{x2-x1}}} \\implies \\mathbf{{b = {b_calc:.4f}}}")
-                    st.write(f"3. Substituindo a base $b$ para determinar o valor inicial $a$:")
-                    st.latex(f"a = \\frac{{{y1}}}{{({b_calc:.4f})^{{{x1}}}}} \\implies \\mathbf{{a = {a_calc:.4f}}}")
-                
-                st.success(f"🎉 **Expressão Analítica Encontrada:** $f(x) = {a_calc:.4f} \\cdot ({b_calc:.4f})^x$")
+        # Pontos da tabela destacados no gráfico
+        fig_vinc.add_trace(go.Scatter(x=x_valores, y=y_valores, mode='markers', name='Pontos da Tabela', 
+                                      marker=dict(color='orange', size=8)))
+        
+        # Ponto do aluno em destaque
+        fig_vinc.add_trace(go.Scatter(x=[x_aluno], y=[y_passo], mode='markers+text', name='Ponto Escolhido', 
+                                      marker=dict(color='red', size=14), text=[f"({x_aluno}, {y_passo:.2f})"], textposition="top center"))
+        
+        fig_vinc.add_hline(y=d_ex, line_dash="dash", line_color="red", annotation_text=f"Assíntota y = {d_ex}")
+        
+        fig_vinc.update_layout(
+            title=f"Gráfico de f(x) vinculado à tabela",
+            xaxis_title="x (Variável Independente)",
+            yaxis_title="y (Variável Dependente)",
+            template="plotly_white",
+            height=380
+        )
+        st.plotly_chart(fig_vinc, use_container_width=True)
