@@ -13,7 +13,7 @@ st.set_page_config(
 
 # Título Principal
 st.title("📈 Protótipo Didático: Estudo das Funções Exponenciais")
-st.caption("Ferramenta universal de aprendizagem para o II Ciclo do Ensino Secundário - Menongue, Angola")
+st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | II Ciclo do Ensino Secundário - Menongue, Angola")
 
 # Navegação por Abas
 aba1, aba2, aba3, aba4, aba5 = st.tabs([
