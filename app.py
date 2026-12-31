@@ -21,7 +21,7 @@ aba1, aba2, aba3, aba4, aba5 = st.tabs([
     "🔍 2. Detetor de Erros", 
     "📊 3. Laboratório Gráfico", 
     "🌍 4. Vida Prática", 
-    "✏️ 5. Resolvedor Completo (Tabela, Gráfico & Interpretação)"
+    "✏️ 5. Resolução completa"
 ])
 
 # ---------------------------------------------------------
