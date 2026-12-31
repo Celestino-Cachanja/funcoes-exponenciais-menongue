@@ -31,7 +31,8 @@ with aba1:
     st.header("Laboratório Dinâmico: $f(x) = a \\cdot b^{x - c} + d$")
     st.write("Altere os parâmetros da função e observe o comportamento em tempo real.")
     
-    col_ctrl, col_graph = st.columns()
+    # CORREÇÃO AQUI: adicionado o número 2 dentro de st.columns(2)
+    col_ctrl, col_graph = st.columns(2)
     
     with col_ctrl:
         a = st.number_input("Valor de a (escala):", value=1.0, step=0.5, key="lab_a")
