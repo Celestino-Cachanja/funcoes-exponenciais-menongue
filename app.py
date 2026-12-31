@@ -4,7 +4,7 @@ import math
 import plotly.graph_objects as go
 import pandas as pd
 
-# Configuração da página
+# Configuração da página para telemóveis e computadores
 st.set_page_config(
     page_title="Funções Exponenciais - Menongue",
     page_icon="📈",
@@ -15,21 +15,124 @@ st.set_page_config(
 st.title("📈 Protótipo Didático: Estudo das Funções Exponenciais")
 st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | Menongue, Angola")
 
-# Navegação por Abas
+# REORGANIZAÇÃO DAS ABAS CONFORME SOLICITADO
 aba1, aba2, aba3, aba4, aba5 = st.tabs([
-    "📊 1. Laboratório Gráfico", 
-    "❓ 2. Tutor Socrático (Pistas)", 
-    "🔍 3. Detetor de Erros", 
+    "❓ 1. Método Socrático (Chat Interativo)", 
+    "🔍 2. Detetor de Erros (Diagnóstico Passo a Passo)", 
+    "📊 3. Laboratório Gráfico", 
     "🌍 4. Vida Prática (Menongue)", 
-    "✏️ 5. Resolvedor Completo (Tabela & Gráfico)"
+    "✏️ 5. Resolvedor Completo (Tabela, Gráfico & Interpretação)"
 ])
 
 # ---------------------------------------------------------
-# ABA 1: LABORATÓRIO GRÁFICO DINÂMICO
+# ABA 1: MÉTODO SOCRÁTICO (CHAT INTERATIVO E CONTINUO)
 # ---------------------------------------------------------
 with aba1:
-    st.header("Laboratório Dinâmico: $f(x) = a \\cdot b^{x - c} + d$")
-    st.write("Altere os parâmetros da função e observe o comportamento em tempo real.")
+    st.header("❓ Tutor Socrático Interativo")
+    st.write("Converse com o Tutor Socrático! Digite as tuas dúvidas ou passos do teu exercício. O tutor não dá a resposta direta; ele orienta o teu raciocínio com perguntas e pistas reflexivas.")
+    
+    # Inicialização do histórico de conversa contínua
+    if "mensagens_socraticas" not in st.session_state:
+        st.session_state.mensagens_socraticas = [
+            {"role": "assistant", "content": "Olá! Sou o teu Tutor Socrático de Matemática. Que exercício ou dúvida sobre funções exponenciais queres explorar hoje?"}
+        ]
+    
+    # Botão para reiniciar o chat
+    if st.button("🧹 Reiniciar Conversa Socrática"):
+        st.session_state.mensagens_socraticas = [
+            {"role": "assistant", "content": "Conversa reiniciada! Qual é a tua nova questão?"}
+        ]
+        st.rerun()
+
+    # Exibição do histórico de mensagens
+    for msg in st.session_state.mensagens_socraticas:
+        with st.chat_message(msg["role"]):
+            st.write(msg["content"])
+
+    # Caixa de entrada contínua para o estudante perguntar quantas vezes quiser
+    if prompt_aluno := st.chat_input("Escreve aqui a tua dúvida ou o teu raciocínio..."):
+        # Adiciona mensagem do aluno ao histórico
+        st.session_state.mensagens_socraticas.append({"role": "user", "content": prompt_aluno})
+        with st.chat_message("user"):
+            st.write(prompt_aluno)
+
+        # Resposta socrática pedagógica adaptativa
+        with st.chat_message("assistant"):
+            if "como" in prompt_aluno.lower() or "resolver" in prompt_aluno.lower() or "=" in prompt_aluno:
+                resposta_tutor = (
+                    "💡 **Reflexão Socrática:**\n\n"
+                    "1. **Identifica os termos:** Na tua expressão, qual é a **base** ($b$) e qual é a **variável independente** ($x$)?\n"
+                    "2. **Pense na operação:** Se tens uma igualdade exponencial, podemos igualar as bases ou aplicar logaritmos?\n"
+                    "3. **Qual é o teu próximo passo?** Tenta aplicar uma destas propriedades e diz-me o que obtiveste!"
+                )
+            elif "não sei" in prompt_aluno.lower() or "ajuda" in prompt_aluno.lower():
+                resposta_tutor = (
+                    "💡 **Não te preocupes! Vamos por partes:**\n\n"
+                    "Lembra-te de que uma potência representa multiplicações sucessivas da base.\n"
+                    "Por exemplo: quanto é $2^3$? É $2 \\times 2 \\times 2 = 8$.\n"
+                    "Com base nisso, o que acontece se o expoente for $(x - 1)$?"
+                )
+            else:
+                resposta_tutor = (
+                    "Muito bem! Estás a avançar no raciocínio. 👏\n\n"
+                    "• **Pergunta para reflexão:** Se aumentares o valor de $x$, a variável dependente $y$ vai aumentar ou diminuir?\n"
+                    " Dica: Observa se a base $b$ é maior do que 1!"
+                )
+            
+            st.write(resposta_tutor)
+            st.session_state.mensagens_socraticas.append({"role": "assistant", "content": resposta_tutor})
+
+# ---------------------------------------------------------
+# ABA 2: DETETOR DE ERROS (DIAGNÓSTICO DETALHADO E PASSO A PASSO)
+# ---------------------------------------------------------
+with aba2:
+    st.header("🔍 Detetor de Erros Conceituais Típicos")
+    st.write("Insira os dados do teu cálculo para verificar onde pode estar o erro e aprender a forma correta passo a passo.")
+    
+    col_input_err, col_diag_err = st.columns(2)
+    
+    with col_input_err:
+        st.subheader("1. Insira os Dados do Exercício:")
+        b_err = st.number_input("Base da Função (b):", value=2.0, min_value=0.01, key="err_b")
+        x_err = st.number_input("Expoente / Variável Independente (x):", value=3.0, key="err_x")
+        a_err = st.number_input("Coeficiente de escala (a):", value=1.0, key="err_a")
+        
+        val_esperado_correto = a_err * (b_err ** x_err)
+        resp_aluno_input = st.number_input("Qual foi o resultado que obtiveste?", value=6.0, key="err_resp")
+
+    with col_diag_err:
+        st.subheader("2. Diagnóstico Pedagógico do Erro:")
+        
+        if st.button("Diagnosticar Cálculo 🕵️‍♂️"):
+            diferenca = abs(resp_aluno_input - val_esperado_correto)
+            
+            if diferenca < 0.0001:
+                st.success(f"🎉 **Parabéns! O teu cálculo está 100% CORRETO.**\n\nResultado: ${a_err} \\cdot ({b_err})^{{{x_err}}} = {val_esperado_correto}$.")
+            else:
+                st.error("❌ **Detetámos um erro no teu cálculo! Veja onde errou:**")
+                
+                # Identificação específica do tipo de erro
+                if abs(resp_aluno_input - (b_err * x_err)) < 0.0001:
+                    st.warning("⚠️ **Localização do Erro:** Multiplicaste a base pelo expoente ($b \\times x$).")
+                    st.info("💡 **Conceito Correto:** A potenciação $b^x$ NÃO é uma multiplicação simples! É a base multiplicada por ela mesma $x$ vezes.")
+                elif abs(resp_aluno_input - ((a_err * b_err) ** x_err)) < 0.0001:
+                    st.warning("⚠️ **Localização do Erro:** Multiplicaste o coeficiente $a$ pela base $b$ antes de elevar ao expoente $x$.")
+                    st.info("💡 **Conceito Correto:** Na ordem das operações, a **potenciação tem prioridade** sobre a multiplicação por $a$!")
+                else:
+                    st.warning("⚠️ **Localização do Erro:** Erro no cálculo da potência ou na aplicação dos sinais.")
+                    
+                st.markdown("---")
+                st.subheader("📘 Resolução Correta Passo a Passo:")
+                st.write(f"1. **Identificar as operações:** $f({x_err}) = {a_err} \\cdot ({b_err})^{{{x_err}}}$")
+                st.write(f"2. **Resolver primeiro a potência:** $({b_err})^{{{x_err}}} = {b_err ** x_err}$")
+                st.write(f"3. **Multiplicar pelo coeficiente $a$:** ${a_err} \\cdot {b_err ** x_err} = \\mathbf{{{val_esperado_correto}}}$")
+
+# ---------------------------------------------------------
+# ABA 3: LABORATÓRIO GRÁFICO DINÂMICO
+# ---------------------------------------------------------
+with aba3:
+    st.header("📊 Laboratório Dinâmico: $f(x) = a \\cdot b^{x - c} + d$")
+    st.write("Altere os parâmetros da função e observe a transformação do gráfico em tempo real.")
     
     col_ctrl, col_graph = st.columns(2)
     
@@ -44,11 +147,9 @@ with aba1:
         st.info(f"**Função Atual:** $f(x) = {a} \\cdot ({b})^{{x {sinal_c}}} {sinal_d}$")
         
         st.markdown("---")
-        st.subheader("🧮 Testar Variável Independente (x)")
-        x_livre = st.number_input("Digite o valor de x:", value=3.0, step=0.5, key="x_livre_lab")
-        
+        x_livre = st.number_input("Digite o valor de x (Variável Independente):", value=3.0, step=0.5, key="x_livre_lab")
         y_resultado = a * (b ** (x_livre - c)) + d
-        st.success(f"**Variável Dependente resultante $y = f({x_livre})$:** **{y_resultado:.4f}**")
+        st.success(f"**Variável Dependente resultante ($y$):** **{y_resultado:.4f}**")
 
     with col_graph:
         x_range = np.linspace(-4, 4, 300)
@@ -59,81 +160,30 @@ with aba1:
         fig.add_trace(go.Scatter(x=[x_livre], y=[y_resultado], mode='markers+text', name=f'Ponto ({x_livre}, {y_resultado:.2f})', 
                                  marker=dict(color='red', size=12), text=[f"({x_livre}, {y_resultado:.2f})"], textposition="top center"))
         fig.add_hline(y=d, line_dash="dash", line_color="red", annotation_text=f"Assíntota y = {d}")
-        fig.add_vline(x=0, line_color="black", line_width=1)
-        fig.add_hline(y=0, line_color="black", line_width=1)
         
         fig.update_layout(
             title=f"Gráfico com destaque em x = {x_livre}",
-            xaxis_title="Variável Independente (X)",
-            yaxis_title="Variável Dependente (Y)",
+            xaxis_title="Eixo X (Variável Independente)",
+            yaxis_title="Eixo Y (Variável Dependente)",
             template="plotly_white",
             height=450
         )
         st.plotly_chart(fig, use_container_width=True)
 
 # ---------------------------------------------------------
-# ABA 2: TUTOR SOCRÁTICO COM DIÁLOGO E PISTAS
-# ---------------------------------------------------------
-with aba2:
-    st.header("❓ Tutor Socrático Interativo")
-    st.write("Coloque o seu exercício ou a sua dúvida. O Tutor Socrático não dá a resposta direta; ele guia o seu raciocínio através de pistas estratégicas!")
-    
-    duvida_aluno = st.text_input("Escreva aqui o teu exercício ou dúvida (ex: Como resolvo 2^(x-1) = 8?):", 
-                                 value="Como calcular o valor de y quando x = 3 na função f(x) = 2^(x-1)?")
-    
-    if st.button("Pedir Pistas Socráticas 💡"):
-        st.markdown("### 🔍 Guia Socrático de Resolução:")
-        
-        col_p1, col_p2, col_p3 = st.columns(3)
-        
-        with col_p1:
-            st.info("💡 **Pista 1: Identificação**\n\nIdentifica primeiro quem é a **base** ($b$), quem é a **variável independente** ($x$) e se existe algum **deslocamento** no expoente. O que acontece com a base quando o expoente aumenta?")
-            
-        with col_p2:
-            st.warning("🧩 **Pista 2: Substituição / Propriedade**\n\nSe pretendes encontrar a variável dependente ($y$), substitui o valor dado no lugar de $x$. Lembra-te: efetua primeiro a operação no expoente antes de calcular a potência!")
-            
-        with col_p3:
-            st.success("🎯 **Pista 3: Verificação**\n\nApós encontrar o resultado, questiona-te: 'O valor obtido é condizente com a monotonia da função (crescente ou decrescente)?' Se a base $b > 1$, o resultado deve crescer conforme $x$ aumenta!")
-
-# ---------------------------------------------------------
-# ABA 3: DETETOR DE ERROS
-# ---------------------------------------------------------
-with aba3:
-    st.header("Detetor de Erros Conceituais Típicos")
-    st.write("Insira a base e o expoente para testar o seu cálculo.")
-    
-    col_e1, col_e2 = st.columns(2)
-    
-    with col_e1:
-        base_teste = st.number_input("Digite qualquer Base (b):", value=2.0, key="base_det")
-        exp_teste = st.number_input("Digite qualquer Expoente (x):", value=3.0, key="exp_det")
-        resp_aluno = st.number_input("Qual é o resultado de b^x segundo o seu cálculo?", value=6.0, key="resp_det")
-        
-    with col_e2:
-        val_real = base_teste ** exp_teste
-        if st.button("Diagnosticar Resposta"):
-            if abs(resp_aluno - val_real) < 0.0001:
-                st.success(f"✔️ **Correto!** ${base_teste}^{{{exp_teste}}} = {val_real}$.")
-            elif abs(resp_aluno - (base_teste * exp_teste)) < 0.0001:
-                st.error(f"❌ **Erro Típico de Multiplicação:** Você multiplicou a base pelo expoente ({base_teste} × {exp_teste} = {resp_aluno}).")
-                st.warning("💡 **Orientação:** A potenciação representa multiplicações sucessivas da base por ela mesma!")
-            else:
-                st.info(f"💡 **Revisão:** O valor correto é ${base_teste}^{{{exp_teste}}} = {val_real}$.")
-
-# ---------------------------------------------------------
 # ABA 4: VIDA PRÁTICA (MENONGUE)
 # ---------------------------------------------------------
 with aba4:
-    st.header("Tradutor para a Vida Prática")
-    st.write("Simulação de fenômenos reais do município de Menongue e interpretação em linguagem corrente.")
+    st.header("🌍 Tradutor para a Vida Prática (Menongue)")
+    st.write("Aplicações das funções exponenciais na realidade do município de Menongue e interpretação prática.")
     
     cenario = st.selectbox("Escolha um cenário prático:", 
                             ["Crescimento Populacional Urbano", "Investimento / Juros Compostos"])
     
     if cenario == "Crescimento Populacional Urbano":
-        p0 = st.number_input("População inicial de um bairro (P0):", value=5000)
+        p0 = st.number_input("População inicial de um bairro de Menongue (P0):", value=5000)
         taxa = st.slider("Taxa de crescimento anual (%):", min_value=1.0, max_value=10.0, value=3.0)
-        anos = st.number_input("Anos decorridos (tempo t):", min_value=1, max_value=50, value=5)
+        anos = st.number_input("Tempo decorrido em anos (t):", min_value=1, max_value=50, value=5)
         
         p_final = p0 * ((1 + taxa/100) ** anos)
         
@@ -141,81 +191,81 @@ with aba4:
         st.caption(f"**Tradução Prática:** Partindo de {p0} habitantes, com um crescimento constante de {taxa}% ao ano, o bairro terá aproximadamente {int(p_final)} pessoas após {anos} anos.")
 
 # ---------------------------------------------------------
-# ABA 5: RESOLVEDOR UNIVERSAL COM TABELA X/Y E GRÁFICO
+# ABA 5: RESOLVEDOR COMPLETO COM EXPLICAÇÃO PEDAGÓGICA FINAL
 # ---------------------------------------------------------
 with aba5:
-    st.header("✏️ Resolvedor Completo com Tabela de Variáveis e Gráfico")
-    st.write("Insira os parâmetros da função para obter a resolução algébrica, a tabela de valores $x \\rightarrow y$ e a representação gráfica vinculada:")
+    st.header("✏️ Resolvedor Completo (Tabela, Gráfico & Explicação Pedagógica)")
+    st.write("Insira os parâmetros da função para obter a resolução algébrica, a tabela de variáveis e a interpretação completa dos elementos gráficos:")
     
-    col_input, col_view = st.columns([1, 1])
+    col_input, col_view = st.columns(2)
     
     with col_input:
         st.subheader("1. Parâmetros da Função $f(x) = a \\cdot b^{x-c} + d$")
-        a_ex = st.number_input("Coeficiente a (escala):", value=1.0, key="res_a")
+        a_ex = st.number_input("Coeficiente a:", value=1.0, key="res_a")
         b_ex = st.number_input("Base b (>0 e ≠1):", value=2.0, min_value=0.01, key="res_b")
-        c_ex = st.number_input("Deslocamento c (em x-c):", value=1.0, key="res_c")
-        d_ex = st.number_input("Deslocamento d (vertical):", value=0.0, key="res_d")
+        c_ex = st.number_input("Deslocamento c:", value=1.0, key="res_c")
+        d_ex = st.number_input("Deslocamento d (Assíntota):", value=0.0, key="res_d")
         
         st.markdown("---")
-        x_aluno = st.number_input("Digite o valor da Variável Independente (x):", value=3.0, step=0.5, key="x_res_tab")
+        x_aluno = st.number_input("Digite o valor de x (Variável Independente):", value=3.0, step=0.5, key="x_res_tab")
 
     with col_view:
-        # Cálculo do Ponto
         y_passo = a_ex * (b_ex ** (x_aluno - c_ex)) + d_ex
-        
         sinal_c_ex = f"- {c_ex}" if c_ex >= 0 else f"+ {abs(c_ex)}"
         sinal_d_ex = f"+ {d_ex}" if d_ex > 0 else (f"- {abs(d_ex)}" if d_ex < 0 else "")
         
-        st.subheader("2. Resolução Algébrica Passo a Passo:")
+        st.subheader("2. Resolução Algébrica passo a passo:")
         st.write(f"• **Função:** $f(x) = {a_ex} \\cdot ({b_ex})^{{x {sinal_c_ex}}} {sinal_d_ex}$")
         st.latex(f"f({x_aluno}) = {a_ex} \\cdot ({b_ex})^{{{x_aluno} - {c_ex}}} + {d_ex} = {y_passo:.4f}")
-        st.write(f"• **Par Ordenado resultante:** $(x, y) = ({x_aluno}, {y_passo:.2f})$")
-        st.write(f"• **Assíntota Horizontal:** Reta $y = {d_ex}$")
+        st.write(f"• **Par Ordenado:** $(x, y) = ({x_aluno}, {y_passo:.2f})$")
 
     st.markdown("---")
     
-    # SEÇÃO DA TABELA DE VARIÁVEIS E GRÁFICO VINCULADO
     col_tabela, col_grafico_vinc = st.columns(2)
     
     with col_tabela:
-        st.subheader("📊 3. Tabela de Valores: Variável Independente (x) vs Dependente (y)")
-        st.write("Tabela gerada para observar a variação de $y = f(x)$ em função de vários valores de $x$:")
-        
-        # Gerando a tabela de valores x e y
+        st.subheader("📊 3. Tabela de Valores ($x \\rightarrow y$)")
         x_valores = [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0]
         y_valores = [a_ex * (b_ex ** (xv - c_ex)) + d_ex for xv in x_valores]
         
         df_tabela = pd.DataFrame({
-            "Variável Indep. (x)": x_valores,
-            "Variável Dep. y = f(x)": [round(yv, 4) for yv in y_valores]
+            "Var. Independente (x)": x_valores,
+            "Var. Dependente y = f(x)": [round(yv, 4) for yv in y_valores]
         })
-        
         st.dataframe(df_tabela, use_container_width=True)
 
     with col_grafico_vinc:
         st.subheader("📈 4. Representação Gráfica Vinculada")
-        
         x_plot = np.linspace(-4, 5, 300)
         y_plot = a_ex * (b_ex ** (x_plot - c_ex)) + d_ex
         
         fig_vinc = go.Figure()
         fig_vinc.add_trace(go.Scatter(x=x_plot, y=y_plot, mode='lines', name='f(x)', line=dict(color='blue', width=3)))
-        
-        # Pontos da tabela destacados no gráfico
-        fig_vinc.add_trace(go.Scatter(x=x_valores, y=y_valores, mode='markers', name='Pontos da Tabela', 
-                                      marker=dict(color='orange', size=8)))
-        
-        # Ponto do aluno em destaque
-        fig_vinc.add_trace(go.Scatter(x=[x_aluno], y=[y_passo], mode='markers+text', name='Ponto Escolhido', 
-                                      marker=dict(color='red', size=14), text=[f"({x_aluno}, {y_passo:.2f})"], textposition="top center"))
-        
+        fig_vinc.add_trace(go.Scatter(x=x_valores, y=y_valores, mode='markers', name='Pontos da Tabela', marker=dict(color='orange', size=8)))
+        fig_vinc.add_trace(go.Scatter(x=[x_aluno], y=[y_passo], mode='markers+text', name='Ponto Escolhido', marker=dict(color='red', size=14), text=[f"({x_aluno}, {y_passo:.2f})"], textposition="top center"))
         fig_vinc.add_hline(y=d_ex, line_dash="dash", line_color="red", annotation_text=f"Assíntota y = {d_ex}")
         
-        fig_vinc.update_layout(
-            title=f"Gráfico de f(x) vinculado à tabela",
-            xaxis_title="x (Variável Independente)",
-            yaxis_title="y (Variável Dependente)",
-            template="plotly_white",
-            height=380
-        )
+        fig_vinc.update_layout(template="plotly_white", height=380)
         st.plotly_chart(fig_vinc, use_container_width=True)
+
+    # EXPLICAÇÃO PEDAGÓGICA FINAL SOLICITADA
+    st.markdown("---")
+    st.subheader("🧠 5. Explicação Pedagógica dos Elementos Gráficos e Conceituais")
+    
+    col_exp1, col_exp2 = st.columns(2)
+    
+    with col_exp1:
+        st.info(
+            f"📈 **A Curva do Gráfico:** Representa o comportamento contínuo da função exponencial. "
+            f"Como a base é $b = {b_ex}$, a curva apresenta um comportamento **{'crescente' if b_ex > 1 else 'decrescente'}**.\n\n"
+            f"📍 **O Ponto Escolhido $({x_aluno}, {y_passo:.2f})$:** Mostra exatamente que, ao atribuir o valor ${x_aluno}$ à variável independente $x$, "
+            f"obtemos o valor dependente $y = {y_passo:.2f}$."
+        )
+        
+    with col_exp2:
+        st.warning(
+            f"🔴 **A Assíntota Horizontal ($y = {d_ex}$):** É uma reta limite horizontal da qual o gráfico se aproxima cada vez mais, "
+            f"mas nunca a consegue tocar ou cruzar!\n\n"
+            f"📋 **A Tabela de Valores:** Demonstra a variação discreta de $y$ à medida que $x$ varia uniformemente, "
+            f"evidenciando a taxa de crescimento multiplicativo característica das funções exponenciais."
+        )
