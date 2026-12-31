@@ -15,17 +15,17 @@ st.set_page_config(
 st.title("📈 Protótipo Didático: Estudo das Funções Exponenciais")
 st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | Menongue, Angola")
 
-# REORGANIZAÇÃO DAS ABAS
+# REORGANIZAÇÃO DAS ABAS CONFORME SOLICITADO
 aba1, aba2, aba3, aba4, aba5 = st.tabs([
     "❓ 1. Método Socrático (Chat Interativo)", 
     "🔍 2. Detetor de Erros (Diagnóstico Passo a Passo)", 
     "📊 3. Laboratório Gráfico", 
-    "🌍 4. Vida Prática (Cálculo de Taxa & População)", 
+    "🌍 4. Vida Prática (Simulação & Taxa Anual)", 
     "✏️ 5. Resolvedor Completo (Tabela, Gráfico & Interpretação)"
 ])
 
 # ---------------------------------------------------------
-# ABA 1: MÉTODO SOCRÁTICO (CHAT INTERATIVO E CONTINUO)
+# ABA 1: MÉTODO SOCRÁTICO (CHAT INTERATIVO E CONTÍNUO)
 # ---------------------------------------------------------
 with aba1:
     st.header("❓ Tutor Socrático Interativo")
@@ -77,7 +77,7 @@ with aba1:
             st.session_state.mensagens_socraticas.append({"role": "assistant", "content": resposta_tutor})
 
 # ---------------------------------------------------------
-# ABA 2: DETETOR DE ERROS
+# ABA 2: DETETOR DE ERROS (DIAGNÓSTICO PASSO A PASSO)
 # ---------------------------------------------------------
 with aba2:
     st.header("🔍 Detetor de Erros Conceituais Típicos")
@@ -140,6 +140,7 @@ with aba3:
         st.info(f"**Função Atual:** $f(x) = {a} \\cdot ({b})^{{x {sinal_c}}} {sinal_d}$")
         
         st.markdown("---")
+        st.subheader("🧮 Testar Expoente Livre (x)")
         x_livre = st.number_input("Digite o valor de x (Variável Independente):", value=3.0, step=0.5, key="x_livre_lab")
         y_resultado = a * (b ** (x_livre - c)) + d
         st.success(f"**Variável Dependente resultante ($y$):** **{y_resultado:.4f}**")
@@ -164,62 +165,106 @@ with aba3:
         st.plotly_chart(fig, use_container_width=True)
 
 # ---------------------------------------------------------
-# ABA 4: VIDA PRÁTICA (MENONGUE) - COM CÁLCULO DA TAXA ANUAL
+# ABA 4: VIDA PRÁTICA (SIMULAÇÃO & TAXA DE CRESCIMENTO ANUAL)
 # ---------------------------------------------------------
 with aba4:
     st.header("🌍 Tradutor para a Vida Prática (Menongue)")
-    st.write("Simulação de fenômenos reais do município de Menongue: estime a população futura ou descubra a taxa percentual de crescimento anual!")
+    st.write("Simulação de fenômenos reais do município de Menongue com cálculo integrado da Taxa de Crescimento Anual.")
     
-    modo_pratico = st.radio("Escolha o tipo de problema prático:", [
-        "1. Estimativa da População Futura (Dada a taxa %)",
-        "2. Determinar a Taxa de Crescimento Anual % (Dados P0, Pt e tempo t)"
-    ])
+    cenario = st.selectbox("Escolha um cenário prático:", 
+                            ["Crescimento Populacional Urbano (Menongue)", "Investimento / Juros Compostos"])
     
     st.markdown("---")
     
-    if "1." in modo_pratico:
-        st.subheader("1. Estimativa da População Futura")
-        p0 = st.number_input("População inicial de um bairro/município (P0):", value=5000, min_value=1)
-        taxa = st.slider("Taxa de crescimento anual (%):", min_value=0.1, max_value=15.0, value=3.0, step=0.1)
-        anos = st.number_input("Tempo decorrido em anos (t):", min_value=1, max_value=50, value=5)
+    if cenario == "Crescimento Populacional Urbano (Menongue)":
+        col_in1, col_in2, col_in3 = st.columns(3)
+        with col_in1:
+            p0 = st.number_input("População Inicial (P0):", value=5000, min_value=1, step=100)
+        with col_in2:
+            taxa_input = st.number_input("Taxa de Crescimento Anual (%):", value=3.0, step=0.1)
+        with col_in3:
+            anos = st.number_input("Tempo decorrido em anos (t):", value=5, min_value=1, max_value=50, step=1)
+            
+        # Cálculos automáticos integrados
+        taxa_decimal = taxa_input / 100.0
+        fator_b = 1.0 + taxa_decimal
+        p_final = p0 * (fator_b ** anos)
+        aumento_abs = p_final - p0
         
-        p_final = p0 * ((1 + taxa/100) ** anos)
-        fator_crescimento = 1 + taxa/100
+        # Exibição das métricas integradas lado a lado
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric(label="População Estimada (Pt)", value=f"{int(p_final):,} hab.".replace(",", " "))
+        m2.metric(label="Taxa Anual (r)", value=f"{taxa_input:.2f}%")
+        m3.metric(label="Fator de Crescimento (b)", value=f"{fator_b:.4f}")
+        m4.metric(label="Crescimento Absoluto", value=f"+{int(aumento_abs):,} hab.".replace(",", " "))
         
-        st.metric(label="População Estimada (Pt)", value=f"{int(p_final):,} habitantes".replace(",", " "))
-        st.caption(f"**Tradução Prática:** Partindo de {p0:,} habitantes, com uma taxa de crescimento de {taxa}% ao ano (fator b = {fator_crescimento:.3f}), após {anos} anos a população será de aproximadamente {int(p_final):,} pessoas.".replace(",", " "))
+        st.markdown("---")
+        
+        # Gráfico da Simulação ao longo do tempo t
+        t_range = np.linspace(0, anos, 100)
+        p_range = p0 * (fator_b ** t_range)
+        
+        fig_sim = go.Figure()
+        fig_sim.add_trace(go.Scatter(x=t_range, y=p_range, mode='lines', name='Evolução Populacional', line=dict(color='green', width=3)))
+        fig_sim.add_trace(go.Scatter(x=[anos], y=[p_final], mode='markers+text', name='População Final',
+                                     marker=dict(color='red', size=12), text=[f"({anos} anos, {int(p_final)} hab)"], textposition="top left"))
+        fig_sim.update_layout(
+            title=f"Simulação do Crescimento Populacional ao longo de {anos} anos",
+            xaxis_title="Tempo t (Anos)",
+            yaxis_title="População (Habitantes)",
+            template="plotly_white",
+            height=380
+        )
+        st.plotly_chart(fig_sim, use_container_width=True)
+        
+        st.info(
+            f"💡 **Tradução Prática:** Partindo de **{p0:,} habitantes**, com uma taxa de crescimento de **{taxa_input:.2f}% ao ano** "
+            f"(fator multiplicativo $b = {fator_b:.4f}$), o bairro em Menongue terá aproximadamente **{int(p_final):,} habitantes** "
+            f"ao fim de **{anos} anos** (representando um aumento de **{int(aumento_abs):,} pessoas**)."
+        ).replace(",", " ")
 
     else:
-        st.subheader("2. Determinar a Taxa de Crescimento Anual (%)")
-        st.write("Insira a população inicial ($P_0$), a população final ($P_t$) e o intervalo de anos ($t$) para calcular a taxa percentual:")
+        col_in1, col_in2, col_in3 = st.columns(3)
+        with col_in1:
+            c0 = st.number_input("Capital Inicial (C0 em Kz):", value=100000, min_value=1000, step=10000)
+        with col_in2:
+            taxa_juros = st.number_input("Taxa de Juros Anual (%):", value=5.0, step=0.5)
+        with col_in3:
+            anos_inv = st.number_input("Tempo de Aplicação (t anos):", value=4, min_value=1, max_value=30, step=1)
+            
+        fator_inv = 1.0 + (taxa_juros / 100.0)
+        montante = c0 * (fator_inv ** anos_inv)
+        juros_gerados = montante - c0
         
-        col_p1, col_p2, col_p3 = st.columns(3)
-        with col_p1:
-            p0_input = st.number_input("População Inicial (P0):", value=5000, min_value=1, key="p0_taxa")
-        with col_p2:
-            pt_input = st.number_input("População Final (Pt):", value=6500, min_value=1, key="pt_taxa")
-        with col_p3:
-            t_input = st.number_input("Anos decorridos (t):", value=5, min_value=1, key="t_taxa")
-            
-        if st.button("Calcular Taxa de Crescimento Anual 🧮"):
-            b_calculado = (pt_input / p0_input) ** (1 / t_input)
-            taxa_percentual = (b_calculado - 1) * 100
-            
-            st.markdown("#### 📘 Passo a Passo do Cálculo da Taxa:")
-            st.write(f"1. **Fórmula do Modelo:** $P_t = P_0 \\cdot b^t \\implies {pt_input} = {p0_input} \\cdot b^{{{t_input}}}$")
-            st.write(f"2. **Isolar a base (Fator de Crescimento $b$):**")
-            st.latex(f"b^{{{t_input}}} = \\frac{{{pt_input}}}{{{p0_input}}} = {pt_input/p0_input:.4f} \\implies b = ({pt_input/p0_input:.4f})^{{1/{t_input}}} = \\mathbf{{{b_calculado:.4f}}}")
-            st.write(f"3. **Converter o Fator $b$ em Taxa Percentual Anual ($r$):**")
-            st.latex(f"r = (b - 1) \\times 100\\% = ({b_calculado:.4f} - 1) \\times 100\\% = \\mathbf{{{taxa_percentual:.2f}\\%}}")
-            
-            if taxa_percentual > 0:
-                st.success(f"🎉 **Taxa Encontrada:** A população cresceu a uma taxa média de **{taxa_percentual:.2f}% ao ano**.")
-            elif taxa_percentual < 0:
-                st.warning(f"📉 **Decaimento Encontrado:** Houve um decaimento populacional médio de **{abs(taxa_percentual):.2f}% ao ano**.")
-            else:
-                st.info("A população permaneceu constante (taxa de 0% ao ano).")
-            
-            st.caption(f"**Tradução Prática:** Em Menongue, para a população passar de {p0_input:,} para {pt_input:,} habitantes em {t_input} anos, o ritmo de crescimento foi de {taxa_percentual:.2f}% a cada ano.".replace(",", " "))
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric(label="Montante Final (Kz)", value=f"{montante:,.2f} Kz".replace(",", " "))
+        m2.metric(label="Taxa de Juros Anual", value=f"{taxa_juros:.2f}%")
+        m3.metric(label="Fator Multiplicativo (b)", value=f"{fator_inv:.4f}")
+        m4.metric(label="Juros Gerados", value=f"+{juros_gerados:,.2f} Kz".replace(",", " "))
+        
+        st.markdown("---")
+        
+        t_inv_range = np.linspace(0, anos_inv, 100)
+        m_range = c0 * (fator_inv ** t_inv_range)
+        
+        fig_inv = go.Figure()
+        fig_inv.add_trace(go.Scatter(x=t_inv_range, y=m_range, mode='lines', name='Montante (Kz)', line=dict(color='darkblue', width=3)))
+        fig_inv.add_trace(go.Scatter(x=[anos_inv], y=[montante], mode='markers+text', name='Valor Final',
+                                     marker=dict(color='red', size=12), text=[f"({anos_inv} anos, {montante:,.2f} Kz)"], textposition="top left"))
+        fig_inv.update_layout(
+            title=f"Evolução do Investimento ao longo de {anos_inv} anos",
+            xaxis_title="Tempo t (Anos)",
+            yaxis_title="Montante (Kz)",
+            template="plotly_white",
+            height=380
+        )
+        st.plotly_chart(fig_inv, use_container_width=True)
+        
+        st.info(
+            f"💡 **Tradução Prática:** Aplicando **{c0:,.2f} Kz** a uma taxa de juros composta de **{taxa_juros:.2f}% ao ano** "
+            f"(fator $b = {fator_inv:.4f}$), o valor acumulado após **{anos_inv} anos** será de **{montante:,.2f} Kz**, "
+            f"gerando **{juros_gerados:,.2f} Kz** de rendimento."
+        ).replace(",", " ")
 
 # ---------------------------------------------------------
 # ABA 5: RESOLVEDOR COMPLETO
