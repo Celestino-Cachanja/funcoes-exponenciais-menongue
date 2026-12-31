@@ -15,12 +15,12 @@ st.set_page_config(
 st.title("📈 Protótipo Didático: Estudo das Funções Exponenciais")
 st.caption("Ferramenta universal de aprendizagem criada por Celestino Calueio | Menongue, Angola")
 
-# REORGANIZAÇÃO DAS ABAS CONFORME SOLICITADO
+# REORGANIZAÇÃO DAS ABAS
 aba1, aba2, aba3, aba4, aba5 = st.tabs([
     "❓ 1. Método Socrático (Chat Interativo)", 
     "🔍 2. Detetor de Erros (Diagnóstico Passo a Passo)", 
     "📊 3. Laboratório Gráfico", 
-    "🌍 4. Vida Prática (Menongue)", 
+    "🌍 4. Vida Prática (Cálculo de Taxa & População)", 
     "✏️ 5. Resolvedor Completo (Tabela, Gráfico & Interpretação)"
 ])
 
@@ -31,32 +31,26 @@ with aba1:
     st.header("❓ Tutor Socrático Interativo")
     st.write("Converse com o Tutor Socrático! Digite as tuas dúvidas ou passos do teu exercício. O tutor não dá a resposta direta; ele orienta o teu raciocínio com perguntas e pistas reflexivas.")
     
-    # Inicialização do histórico de conversa contínua
     if "mensagens_socraticas" not in st.session_state:
         st.session_state.mensagens_socraticas = [
             {"role": "assistant", "content": "Olá! Sou o teu Tutor Socrático de Matemática. Que exercício ou dúvida sobre funções exponenciais queres explorar hoje?"}
         ]
     
-    # Botão para reiniciar o chat
     if st.button("🧹 Reiniciar Conversa Socrática"):
         st.session_state.mensagens_socraticas = [
             {"role": "assistant", "content": "Conversa reiniciada! Qual é a tua nova questão?"}
         ]
         st.rerun()
 
-    # Exibição do histórico de mensagens
     for msg in st.session_state.mensagens_socraticas:
         with st.chat_message(msg["role"]):
             st.write(msg["content"])
 
-    # Caixa de entrada contínua para o estudante perguntar quantas vezes quiser
     if prompt_aluno := st.chat_input("Escreve aqui a tua dúvida ou o teu raciocínio..."):
-        # Adiciona mensagem do aluno ao histórico
         st.session_state.mensagens_socraticas.append({"role": "user", "content": prompt_aluno})
         with st.chat_message("user"):
             st.write(prompt_aluno)
 
-        # Resposta socrática pedagógica adaptativa
         with st.chat_message("assistant"):
             if "como" in prompt_aluno.lower() or "resolver" in prompt_aluno.lower() or "=" in prompt_aluno:
                 resposta_tutor = (
@@ -83,7 +77,7 @@ with aba1:
             st.session_state.mensagens_socraticas.append({"role": "assistant", "content": resposta_tutor})
 
 # ---------------------------------------------------------
-# ABA 2: DETETOR DE ERROS (DIAGNÓSTICO DETALHADO E PASSO A PASSO)
+# ABA 2: DETETOR DE ERROS
 # ---------------------------------------------------------
 with aba2:
     st.header("🔍 Detetor de Erros Conceituais Típicos")
@@ -111,7 +105,6 @@ with aba2:
             else:
                 st.error("❌ **Detetámos um erro no teu cálculo! Veja onde errou:**")
                 
-                # Identificação específica do tipo de erro
                 if abs(resp_aluno_input - (b_err * x_err)) < 0.0001:
                     st.warning("⚠️ **Localização do Erro:** Multiplicaste a base pelo expoente ($b \\times x$).")
                     st.info("💡 **Conceito Correto:** A potenciação $b^x$ NÃO é uma multiplicação simples! É a base multiplicada por ela mesma $x$ vezes.")
@@ -171,27 +164,65 @@ with aba3:
         st.plotly_chart(fig, use_container_width=True)
 
 # ---------------------------------------------------------
-# ABA 4: VIDA PRÁTICA (MENONGUE)
+# ABA 4: VIDA PRÁTICA (MENONGUE) - COM CÁLCULO DA TAXA ANUAL
 # ---------------------------------------------------------
 with aba4:
     st.header("🌍 Tradutor para a Vida Prática (Menongue)")
-    st.write("Aplicações das funções exponenciais na realidade do município de Menongue e interpretação prática.")
+    st.write("Simulação de fenômenos reais do município de Menongue: estime a população futura ou descubra a taxa percentual de crescimento anual!")
     
-    cenario = st.selectbox("Escolha um cenário prático:", 
-                            ["Crescimento Populacional Urbano", "Investimento / Juros Compostos"])
+    modo_pratico = st.radio("Escolha o tipo de problema prático:", [
+        "1. Estimativa da População Futura (Dada a taxa %)",
+        "2. Determinar a Taxa de Crescimento Anual % (Dados P0, Pt e tempo t)"
+    ])
     
-    if cenario == "Crescimento Populacional Urbano":
-        p0 = st.number_input("População inicial de um bairro de Menongue (P0):", value=5000)
-        taxa = st.slider("Taxa de crescimento anual (%):", min_value=1.0, max_value=10.0, value=3.0)
+    st.markdown("---")
+    
+    if "1." in modo_pratico:
+        st.subheader("1. Estimativa da População Futura")
+        p0 = st.number_input("População inicial de um bairro/município (P0):", value=5000, min_value=1)
+        taxa = st.slider("Taxa de crescimento anual (%):", min_value=0.1, max_value=15.0, value=3.0, step=0.1)
         anos = st.number_input("Tempo decorrido em anos (t):", min_value=1, max_value=50, value=5)
         
         p_final = p0 * ((1 + taxa/100) ** anos)
+        fator_crescimento = 1 + taxa/100
         
-        st.metric(label="População Estimada", value=f"{int(p_final):,} habitantes".replace(",", " "))
-        st.caption(f"**Tradução Prática:** Partindo de {p0} habitantes, com um crescimento constante de {taxa}% ao ano, o bairro terá aproximadamente {int(p_final)} pessoas após {anos} anos.")
+        st.metric(label="População Estimada (Pt)", value=f"{int(p_final):,} habitantes".replace(",", " "))
+        st.caption(f"**Tradução Prática:** Partindo de {p0:,} habitantes, com uma taxa de crescimento de {taxa}% ao ano (fator b = {fator_crescimento:.3f}), após {anos} anos a população será de aproximadamente {int(p_final):,} pessoas.".replace(",", " "))
+
+    else:
+        st.subheader("2. Determinar a Taxa de Crescimento Anual (%)")
+        st.write("Insira a população inicial ($P_0$), a população final ($P_t$) e o intervalo de anos ($t$) para calcular a taxa percentual:")
+        
+        col_p1, col_p2, col_p3 = st.columns(3)
+        with col_p1:
+            p0_input = st.number_input("População Inicial (P0):", value=5000, min_value=1, key="p0_taxa")
+        with col_p2:
+            pt_input = st.number_input("População Final (Pt):", value=6500, min_value=1, key="pt_taxa")
+        with col_p3:
+            t_input = st.number_input("Anos decorridos (t):", value=5, min_value=1, key="t_taxa")
+            
+        if st.button("Calcular Taxa de Crescimento Anual 🧮"):
+            b_calculado = (pt_input / p0_input) ** (1 / t_input)
+            taxa_percentual = (b_calculado - 1) * 100
+            
+            st.markdown("#### 📘 Passo a Passo do Cálculo da Taxa:")
+            st.write(f"1. **Fórmula do Modelo:** $P_t = P_0 \\cdot b^t \\implies {pt_input} = {p0_input} \\cdot b^{{{t_input}}}$")
+            st.write(f"2. **Isolar a base (Fator de Crescimento $b$):**")
+            st.latex(f"b^{{{t_input}}} = \\frac{{{pt_input}}}{{{p0_input}}} = {pt_input/p0_input:.4f} \\implies b = ({pt_input/p0_input:.4f})^{{1/{t_input}}} = \\mathbf{{{b_calculado:.4f}}}")
+            st.write(f"3. **Converter o Fator $b$ em Taxa Percentual Anual ($r$):**")
+            st.latex(f"r = (b - 1) \\times 100\\% = ({b_calculado:.4f} - 1) \\times 100\\% = \\mathbf{{{taxa_percentual:.2f}\\%}}")
+            
+            if taxa_percentual > 0:
+                st.success(f"🎉 **Taxa Encontrada:** A população cresceu a uma taxa média de **{taxa_percentual:.2f}% ao ano**.")
+            elif taxa_percentual < 0:
+                st.warning(f"📉 **Decaimento Encontrado:** Houve um decaimento populacional médio de **{abs(taxa_percentual):.2f}% ao ano**.")
+            else:
+                st.info("A população permaneceu constante (taxa de 0% ao ano).")
+            
+            st.caption(f"**Tradução Prática:** Em Menongue, para a população passar de {p0_input:,} para {pt_input:,} habitantes em {t_input} anos, o ritmo de crescimento foi de {taxa_percentual:.2f}% a cada ano.".replace(",", " "))
 
 # ---------------------------------------------------------
-# ABA 5: RESOLVEDOR COMPLETO COM EXPLICAÇÃO PEDAGÓGICA FINAL
+# ABA 5: RESOLVEDOR COMPLETO
 # ---------------------------------------------------------
 with aba5:
     st.header("✏️ Resolvedor Completo (Tabela, Gráfico & Explicação Pedagógica)")
@@ -248,7 +279,6 @@ with aba5:
         fig_vinc.update_layout(template="plotly_white", height=380)
         st.plotly_chart(fig_vinc, use_container_width=True)
 
-    # EXPLICAÇÃO PEDAGÓGICA FINAL SOLICITADA
     st.markdown("---")
     st.subheader("🧠 5. Explicação Pedagógica dos Elementos Gráficos e Conceituais")
     
